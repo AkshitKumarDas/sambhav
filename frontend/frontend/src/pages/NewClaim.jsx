@@ -12,14 +12,35 @@ const INCIDENT_LABELS = {
   phishing: "Phishing",
   account_takeover: "Account Takeover",
 };
+const ACTIVE_CLAIM_STATUSES = ["submitted", "under_review"];
+const DUPLICATE_CLAIM_MESSAGE = "An active claim already exists for this policy and incident.";
+
+const normalizeStatus = (status) => String(status || "").toLowerCase().replace(/\s+/g, "_");
+
+const isDuplicateClaim = (claims, policyId, incidentType) => {
+  if (!policyId || !incidentType) return false;
+
+  return claims.some((claim) => {
+    const claimPolicyId = claim?.policy_id ?? claim?.policyId;
+    const claimIncidentType = claim?.incident_type ?? claim?.incidentType;
+    const status = normalizeStatus(claim?.status);
+
+    return (
+      String(claimPolicyId) === String(policyId) &&
+      String(claimIncidentType) === String(incidentType) &&
+      ACTIVE_CLAIM_STATUSES.includes(status)
+    );
+  });
+};
 
 const NewClaim = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
   const [policies, setPolicies] = useState([]);
+  const [claims, setClaims] = useState([]);
   const [policiesLoading, setPoliciesLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
@@ -35,6 +56,10 @@ const NewClaim = () => {
   // Incident coverage mirrors backend planModules.js
   // Prevents frontend allowing guaranteed rejected claims
   const allowedIncidents = PLAN_COVERAGE[selectedPolicy?.plan_name] || [];
+  const hasActiveDuplicate = useMemo(
+    () => isDuplicateClaim(claims, policyId, incidentType),
+    [claims, incidentType, policyId],
+  );
 
   const handlePolicyChange = (nextPolicyId) => {
     setPolicyId(nextPolicyId);
@@ -53,16 +78,24 @@ const NewClaim = () => {
       try {
         setPoliciesLoading(true);
         setError("");
-        const res = await api.get("/user/policies");
+        const [policiesRes, claimsRes] = await Promise.all([
+          api.get("/user/policies"),
+          api.get("/user/claims"),
+        ]);
 
-        if (res?.data?.success === false) {
-          throw new Error(res?.data?.message || "Failed to load policies.");
+        if (policiesRes?.data?.success === false) {
+          throw new Error(policiesRes?.data?.message || "Failed to load policies.");
+        }
+        if (claimsRes?.data?.success === false) {
+          throw new Error(claimsRes?.data?.message || "Failed to load claims.");
         }
 
-        const list = Array.isArray(res?.data?.data) ? res.data.data : [];
+        const list = Array.isArray(policiesRes?.data?.data) ? policiesRes.data.data : [];
+        const claimsList = Array.isArray(claimsRes?.data?.data) ? claimsRes.data.data : [];
         if (!mounted) return;
 
         setPolicies(list);
+        setClaims(claimsList);
 
         if (requestedPolicyId) {
           const numericRequestedId = Number(requestedPolicyId);
@@ -87,9 +120,15 @@ const NewClaim = () => {
     };
   }, [searchParams]);
 
+  useEffect(() => {
+    if (error === DUPLICATE_CLAIM_MESSAGE) {
+      setError("");
+    }
+  }, [policyId, incidentType, error]);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (submitting) return;
+    if (isSubmitting) return;
 
     setError("");
     setSuccess("");
@@ -105,13 +144,29 @@ const NewClaim = () => {
       setError("Please select an incident type.");
       return;
     }
+    if (hasActiveDuplicate) {
+      setError(DUPLICATE_CLAIM_MESSAGE);
+      return;
+    }
     if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
       setError("Please enter a valid amount.");
       return;
     }
 
     try {
-      setSubmitting(true);
+      setIsSubmitting(true);
+
+      const claimsRes = await api.get("/user/claims");
+      if (claimsRes?.data?.success === false) {
+        throw new Error(claimsRes?.data?.message || "Failed to refresh claims.");
+      }
+      const latestClaims = Array.isArray(claimsRes?.data?.data) ? claimsRes.data.data : [];
+      if (isDuplicateClaim(latestClaims, numericPolicyId, incidentType)) {
+        setClaims(latestClaims);
+        setError(DUPLICATE_CLAIM_MESSAGE);
+        return;
+      }
+
       const res = await api.post("/claim/create", {
         policyId: numericPolicyId,
         incidentType,
@@ -133,7 +188,7 @@ const NewClaim = () => {
         "Failed to submit claim.";
       setError(message);
     } finally {
-      setSubmitting(false);
+      setIsSubmitting(false);
     }
   };
 
@@ -175,7 +230,7 @@ const NewClaim = () => {
               value={policyId}
               onChange={(e) => handlePolicyChange(e.target.value)}
               style={styles.input}
-              disabled={submitting}
+              disabled={isSubmitting}
             >
               <option value="">Select policy</option>
               {policies.map((policy) => (
@@ -193,7 +248,7 @@ const NewClaim = () => {
               value={incidentType}
               onChange={(e) => setIncidentType(e.target.value)}
               style={styles.input}
-              disabled={submitting || !policyId}
+              disabled={isSubmitting || !policyId}
             >
               <option value="">Select incident</option>
               {allowedIncidents.map((incidentKey) => (
@@ -202,6 +257,11 @@ const NewClaim = () => {
                 </option>
               ))}
             </select>
+            {hasActiveDuplicate ? (
+              <p style={styles.duplicateBlock}>
+                {DUPLICATE_CLAIM_MESSAGE}
+              </p>
+            ) : null}
 
             <label style={styles.label} htmlFor="amount">
               3. Claim Amount
@@ -213,7 +273,7 @@ const NewClaim = () => {
               onChange={(e) => setAmount(e.target.value)}
               style={styles.input}
               placeholder="Enter amount"
-              disabled={submitting}
+              disabled={isSubmitting}
             />
 
             <label style={styles.label} htmlFor="description">
@@ -225,10 +285,10 @@ const NewClaim = () => {
               onChange={(e) => setDescription(e.target.value)}
               style={styles.textArea}
               placeholder="Describe the incident"
-              disabled={submitting}
+              disabled={isSubmitting}
             />
 
-            <Button type="submit" loading={submitting} disabled={submitting}>
+            <Button type="submit" loading={isSubmitting} disabled={isSubmitting || hasActiveDuplicate}>
               Submit Claim
             </Button>
           </form>
@@ -299,6 +359,12 @@ const styles = {
     resize: "vertical",
     color: "var(--text-primary)",
     backgroundColor: "var(--surface)",
+  },
+  duplicateBlock: {
+    color: "#a12727",
+    fontSize: "13px",
+    marginTop: "-4px",
+    marginBottom: "2px",
   },
 };
 

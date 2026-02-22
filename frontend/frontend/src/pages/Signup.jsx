@@ -3,6 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import Button from "../components/common/Button";
 import Card from "../components/common/Card";
 import api from "../services/api";
+import { PASSWORD_POLICY_RULES } from "../constants/passwordPolicy";
+import { validatePassword } from "../utils/validatePassword";
 
 const Signup = () => {
   const navigate = useNavigate();
@@ -14,6 +16,14 @@ const Signup = () => {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const passwordValidation = validatePassword(password);
+  const isPasswordValid = passwordValidation.isValid;
+  const isPasswordMatch = password === confirmPassword;
+  const canSubmit =
+    !loading &&
+    Boolean(name.trim() && email.trim() && password.trim() && confirmPassword.trim()) &&
+    isPasswordValid &&
+    isPasswordMatch;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -26,6 +36,10 @@ const Signup = () => {
 
     if (password !== confirmPassword) {
       setError("Password and confirm password do not match.");
+      return;
+    }
+    if (!isPasswordValid) {
+      setError("Password does not meet required security rules.");
       return;
     }
 
@@ -136,6 +150,25 @@ const Signup = () => {
               disabled={loading}
               placeholder="Create a strong password"
             />
+            <ul style={styles.passwordChecklist}>
+              {PASSWORD_POLICY_RULES.map((rule) => {
+                const passed = passwordValidation.checks[rule.key];
+                return (
+                  <li
+                    key={rule.key}
+                    style={{
+                      ...styles.passwordRule,
+                      color: passed ? "var(--accent-primary)" : "var(--text-secondary)",
+                    }}
+                  >
+                    <span aria-hidden="true" style={styles.ruleIcon}>
+                      {passed ? "✓" : "•"}
+                    </span>
+                    {rule.label}
+                  </li>
+                );
+              })}
+            </ul>
 
             <label style={styles.label} htmlFor="confirm-password">
               Confirm Password
@@ -150,10 +183,19 @@ const Signup = () => {
               disabled={loading}
               placeholder="Re-enter your password"
             />
+            {confirmPassword && !isPasswordMatch ? (
+              <p style={styles.inlineError}>Passwords do not match.</p>
+            ) : null}
 
             {error ? <p style={styles.error}>{error}</p> : null}
 
-            <Button type="submit" fullWidth loading={loading} style={styles.submitButton}>
+            <Button
+              type="submit"
+              fullWidth
+              loading={loading}
+              disabled={!canSubmit}
+              style={styles.submitButton}
+            >
               Create Account
             </Button>
           </form>
@@ -266,6 +308,32 @@ const styles = {
     fontSize: "14px",
     backgroundColor: "var(--surface)",
     color: "var(--text-primary)",
+  },
+  passwordChecklist: {
+    margin: "2px 0 4px",
+    paddingLeft: 0,
+    listStyle: "none",
+    display: "flex",
+    flexDirection: "column",
+    gap: "4px",
+  },
+  passwordRule: {
+    margin: 0,
+    fontSize: "12px",
+    display: "flex",
+    alignItems: "center",
+    gap: "6px",
+  },
+  ruleIcon: {
+    width: "14px",
+    display: "inline-block",
+    textAlign: "center",
+    fontWeight: 700,
+  },
+  inlineError: {
+    color: "#a12727",
+    fontSize: "12px",
+    margin: "0 0 2px",
   },
   error: {
     color: "#a12727",

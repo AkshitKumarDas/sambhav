@@ -1,5 +1,6 @@
 import Navbar from "../components/common/Navbar";
 import { Outlet, useLocation } from "react-router-dom";
+import Footer from "../components/common/Footer";
 
 const PublicLayout = () => {
   const location = useLocation();
@@ -11,6 +12,7 @@ const PublicLayout = () => {
       <main style={isAuthPage ? styles.mainAuth : styles.main}>
         <Outlet />
       </main>
+      {!isAuthPage ? <Footer /> : null}
     </div>
   );
 };

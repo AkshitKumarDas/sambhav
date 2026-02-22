@@ -10,6 +10,10 @@ import Signup from "../pages/Signup";
 import TheSystem from "../pages/TheSystem";
 import ForIndia from "../pages/ForIndia";
 import WhySambhav from "../pages/WhySambhav";
+import Privacy from "../pages/Privacy";
+import Terms from "../pages/Terms";
+import Contact from "../pages/Contact";
+import NotFound from "../pages/NotFound";
 import Dashboard from "../pages/Dashboard";
 import Plans from "../pages/Plans";
 import ConfirmPlan from "../pages/ConfirmPlan";
@@ -36,6 +40,9 @@ const AppRoutes = () => {
           <Route path="/the-system" element={<TheSystem />} />
           <Route path="/for-india" element={<ForIndia />} />
           <Route path="/why-sambhav" element={<WhySambhav />} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/contact" element={<Contact />} />
         </Route>
 
         {/* USER DASHBOARD */}
@@ -62,6 +69,8 @@ const AppRoutes = () => {
             <Route path="/admin/users" element={<AdminUsers />} />
           </Route>
         </Route>
+
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
   );
