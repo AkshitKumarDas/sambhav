@@ -1,16 +1,108 @@
-# React + Vite
+# Sambhav Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Frontend client for Sambhav, built with React + Vite.
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- React 19
+- React Router 7
+- Axios
+- Framer Motion
+- Vite
 
-## React Compiler
+## Setup
 
-The React Compiler is currently not compatible with SWC. See [this issue](https://github.com/vitejs/vite-plugin-react/issues/428) for tracking the progress.
+```bash
+cd frontend/frontend
+npm install
+cp .env.example .env
+```
 
-## Expanding the ESLint configuration
+Set environment value in `.env`:
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```env
+VITE_API_URL=http://localhost:5000
+```
+
+For deployed frontend builds, set:
+
+```env
+VITE_API_URL=https://<your-backend-service>.onrender.com
+```
+
+## Run Commands
+
+```bash
+npm run dev
+npm run lint
+npm run build
+npm run preview
+```
+
+## Route Groups
+
+### Public Routes
+
+- `/`
+- `/login`
+- `/signup`
+- `/the-system`
+- `/for-india`
+- `/why-sambhav`
+- `/privacy`
+- `/terms`
+- `/contact`
+
+### Protected User Routes
+
+- `/dashboard`
+- `/plans`
+- `/plans/confirm`
+- `/policies`
+- `/policies/:policyId`
+- `/claims/new`
+- `/receipt/:policyId`
+- `/dbs-test`
+- `/profile`
+
+### Admin Routes
+
+- `/admin`
+- `/admin/policies`
+- `/admin/claims`
+- `/admin/users`
+
+### Fallback
+
+- `*` -> `NotFound`
+
+## Auth and API Integration
+
+- API base URL is read from `VITE_API_URL`.
+- Axios interceptor attaches JWT from `localStorage` as bearer token.
+- Protected routes are guarded client-side and redirect unauthenticated users to `/login`.
+- Admin routes require `user.role === "admin"`.
+
+## Integration Notes
+
+- Backend must allow the frontend origin through `FRONTEND_URL` CORS setting.
+- If signup/login shows network errors locally, verify:
+  1. backend is running on expected port,
+  2. `VITE_API_URL` is correct,
+  3. frontend and backend env values match.
+  4. backend health endpoint `GET /test` is reachable.
+
+## Local Network Error Quick Fix
+
+1. Start backend from `backend`: `npm run start`.
+2. Check backend health: `http://localhost:5000/test`.
+3. Start frontend from `frontend/frontend`: `npm run dev`.
+4. If `.env` changed, restart both processes.
+
+## Related Docs
+
+- Project entrypoint: `../../README.md`
+- Product/system spec: `../../docs/sambhav-spec.md`
+- API contract: `../../docs/api.md`
+- API quick list: `../../docs/api-list.md`
+- Deployment runbook: `../../docs/deployment-runbook.md`
