@@ -271,6 +271,8 @@ const Home = () => {
         </div>
       </section>
 
+      <FoundersSection />
+
       <section style={styles.visionSection}>
         <motion.div
           style={styles.visionCard}
@@ -286,8 +288,6 @@ const Home = () => {
           </p>
         </motion.div>
       </section>
-
-      <FoundersSection />
     </>
   );
 };

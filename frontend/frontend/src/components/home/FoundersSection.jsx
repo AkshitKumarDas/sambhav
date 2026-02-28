@@ -31,6 +31,7 @@ const FOUNDERS = [
     role: "Risk Operations",
     missionLine:
       "Aligning user trust, claim integrity, and risk response with practical governance.",
+    linkedinUrl: "https://www.linkedin.com/",
   },
 ];
 

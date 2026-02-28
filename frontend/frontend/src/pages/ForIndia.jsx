@@ -1,72 +1,164 @@
-/* eslint-disable no-unused-vars */
 import { motion } from "framer-motion";
+import { useNavigate } from "react-router-dom";
+import Button from "../components/common/Button";
 import Card from "../components/common/Card";
+import {
+  gentleScaleIn,
+  revealUp,
+  staggerContainer,
+  staggerItem,
+} from "../constants/motionPresets";
+
+const MotionSection = motion.section;
+const MotionDiv = motion.div;
+const MotionArticle = motion.article;
+const MotionP = motion.p;
+const MotionH2 = motion.h2;
+
+const DIGITAL_REALITY_CONTEXT = [
+  {
+    title: "Rapid Digital Adoption",
+    text: "More households now depend on digital payments, commerce, and identity-linked services daily.",
+  },
+  {
+    title: "Fraud Pattern Variability",
+    text: "Fraud methods evolve quickly across channels, making one-time awareness insufficient.",
+  },
+  {
+    title: "Support Friction",
+    text: "Users need faster, clearer response pathways when incidents happen in real time.",
+  },
+];
 
 const AUDIENCE_SEGMENTS = [
   {
     title: "Families",
-    text: "Households need practical digital confidence, not complex legal workflow at the moment of panic.",
+    text: "Households need practical digital confidence, not complex process burden during panic moments.",
   },
   {
     title: "Students and Workers",
-    text: "Young digital users are active across payments and commerce and need prevention-led protection early.",
+    text: "Digitally active users need prevention-first guidance early, before losses become normalized.",
   },
   {
     title: "Small Businesses",
-    text: "SMEs depend on digital rails for growth and need reliable fraud response without operational disruption.",
+    text: "SMEs require reliable claim handling without adding operational disruption to daily business flow.",
   },
   {
     title: "Institutions",
-    text: "A national safety net must scale with trust, transparency, and low-friction systems for public adoption.",
+    text: "Public-scale trust depends on transparent systems, consistent decisions, and low-friction interfaces.",
   },
 ];
 
-const reveal = {
-  initial: { opacity: 0, y: 20 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, amount: 0.3 },
-  transition: { duration: 0.4, ease: "easeOut" },
-};
+const DESIGN_PRIORITIES = [
+  "Clear policy scope and coverage language",
+  "Low-friction workflows for routine incidents",
+  "Operational transparency through visible statuses",
+  "Scalable trust signals for diverse user segments",
+];
 
 const ForIndia = () => {
+  const navigate = useNavigate();
+
   return (
     <div style={styles.page}>
-      <motion.section style={styles.hero} {...reveal}>
+      <MotionSection style={styles.heroSection} {...revealUp}>
         <p style={styles.eyebrow}>FOR INDIA</p>
-        <h1 style={styles.title}>Built for real digital behavior at national scale.</h1>
-        <p style={styles.subtitle}>
-          Sambhav is designed around India&apos;s lived digital reality where trust, speed, and clarity matter as much as coverage.
+        <h1 style={styles.heroTitle}>Built for real digital behavior at national scale.</h1>
+        <p style={styles.heroText}>
+          Sambhav is designed around India&apos;s operational reality where trust, speed, and clarity
+          matter as much as coverage itself.
         </p>
-      </motion.section>
+      </MotionSection>
 
       <section style={styles.section}>
-        <motion.h2 style={styles.sectionTitle} {...reveal}>
-          Protection design that works for people first.
-        </motion.h2>
-        <div style={styles.grid}>
-          {AUDIENCE_SEGMENTS.map((item, index) => (
-            <motion.div
-              key={item.title}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.4, delay: index * 0.05, ease: "easeOut" }}
-            >
-              <Card variant="subtle" padding="lg" style={styles.card}>
+        <MotionP style={styles.eyebrow} {...revealUp}>
+          DIGITAL REALITY CONTEXT
+        </MotionP>
+        <MotionH2 style={styles.sectionTitle} {...revealUp}>
+          Protection must reflect how people actually transact and recover today.
+        </MotionH2>
+
+        <MotionDiv
+          style={styles.grid}
+          variants={staggerContainer}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, amount: 0.25 }}
+        >
+          {DIGITAL_REALITY_CONTEXT.map((item) => (
+            <MotionDiv key={item.title} variants={staggerItem}>
+              <Card variant="elevated" padding="lg" style={styles.contextCard}>
                 <h3 style={styles.cardTitle}>{item.title}</h3>
                 <p style={styles.cardText}>{item.text}</p>
               </Card>
-            </motion.div>
+            </MotionDiv>
           ))}
-        </div>
+        </MotionDiv>
       </section>
 
-      <motion.section style={styles.closing} {...reveal}>
+      <section style={styles.sectionAlt}>
+        <MotionP style={styles.eyebrow} {...revealUp}>
+          WHO THIS SERVES
+        </MotionP>
+        <MotionH2 style={styles.sectionTitle} {...revealUp}>
+          A user-first system needs to work across households, youth, business, and institutions.
+        </MotionH2>
+        <MotionDiv
+          style={styles.gridWide}
+          variants={staggerContainer}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, amount: 0.25 }}
+        >
+          {AUDIENCE_SEGMENTS.map((item) => (
+            <MotionDiv key={item.title} variants={staggerItem}>
+              <Card variant="subtle" padding="lg" style={styles.segmentCard}>
+                <h3 style={styles.cardTitle}>{item.title}</h3>
+                <p style={styles.cardText}>{item.text}</p>
+              </Card>
+            </MotionDiv>
+          ))}
+        </MotionDiv>
+      </section>
+
+      <section style={styles.section}>
+        <MotionP style={styles.eyebrow} {...revealUp}>
+          DESIGN PRIORITIES
+        </MotionP>
+        <MotionH2 style={styles.sectionTitle} {...revealUp}>
+          Operational design choices that make digital protection usable at scale.
+        </MotionH2>
+        <MotionDiv
+          style={styles.priorityGrid}
+          variants={staggerContainer}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, amount: 0.25 }}
+        >
+          {DESIGN_PRIORITIES.map((item, index) => (
+            <MotionArticle key={item} style={styles.priorityCard} variants={staggerItem}>
+              <span style={styles.priorityIndex}>{String(index + 1).padStart(2, "0")}</span>
+              <p style={styles.priorityText}>{item}</p>
+            </MotionArticle>
+          ))}
+        </MotionDiv>
+      </section>
+
+      <MotionSection style={styles.closingSection} {...gentleScaleIn}>
         <h2 style={styles.closingTitle}>Not another policy page. A public confidence layer.</h2>
         <p style={styles.closingText}>
-          Sambhav exists to make digital protection understandable, accessible, and resilient for every user segment.
+          Sambhav exists to make digital protection understandable, accountable, and resilient for
+          everyday users.
         </p>
-      </motion.section>
+        <div style={styles.actions}>
+          <Button variant="primary" onClick={() => navigate("/login")}>
+            Start with Sambhav
+          </Button>
+          <Button variant="secondary" onClick={() => navigate("/why-sambhav")}>
+            Explore Why Sambhav
+          </Button>
+        </div>
+      </MotionSection>
     </div>
   );
 };
@@ -75,15 +167,31 @@ const styles = {
   page: {
     display: "flex",
     flexDirection: "column",
-    gap: "56px",
-    paddingTop: "32px",
+    gap: "20px",
+    paddingTop: "28px",
     paddingBottom: "64px",
   },
-  hero: {
+  heroSection: {
     display: "flex",
     flexDirection: "column",
     gap: "14px",
-    maxWidth: "780px",
+    padding: "24px 0",
+  },
+  section: {
+    padding: "clamp(56px, 8vw, 80px) 0",
+    display: "flex",
+    flexDirection: "column",
+    gap: "18px",
+  },
+  sectionAlt: {
+    padding: "clamp(56px, 8vw, 80px) 22px",
+    margin: "0 -20px",
+    backgroundColor: "var(--surface-alt)",
+    borderTop: "1px solid var(--border)",
+    borderBottom: "1px solid var(--border)",
+    display: "flex",
+    flexDirection: "column",
+    gap: "18px",
   },
   eyebrow: {
     color: "var(--accent-primary)",
@@ -91,30 +199,36 @@ const styles = {
     fontSize: "0.82rem",
     fontWeight: 700,
   },
-  title: {
+  heroTitle: {
     fontSize: "clamp(2rem, 4vw, 3.2rem)",
     letterSpacing: "-0.02em",
+    maxWidth: "820px",
   },
-  subtitle: {
+  heroText: {
     fontSize: "1rem",
     lineHeight: "1.8",
-  },
-  section: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "18px",
+    maxWidth: "760px",
   },
   sectionTitle: {
-    fontSize: "clamp(1.5rem, 2.5vw, 2.2rem)",
-    maxWidth: "780px",
+    fontSize: "clamp(1.5rem, 2.7vw, 2.35rem)",
+    maxWidth: "820px",
+    letterSpacing: "-0.01em",
   },
   grid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+    gap: "14px",
+  },
+  gridWide: {
     display: "grid",
     gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))",
     gap: "14px",
   },
-  card: {
-    minHeight: "170px",
+  contextCard: {
+    minHeight: "166px",
+  },
+  segmentCard: {
+    minHeight: "174px",
   },
   cardTitle: {
     fontSize: "1.1rem",
@@ -122,21 +236,62 @@ const styles = {
   },
   cardText: {
     fontSize: "0.95rem",
-    lineHeight: "1.7",
+    lineHeight: 1.7,
   },
-  closing: {
-    backgroundColor: "var(--surface-alt)",
+  priorityGrid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+    gap: "12px",
+  },
+  priorityCard: {
+    border: "1px solid var(--border)",
+    borderRadius: "12px",
+    backgroundColor: "var(--surface)",
+    boxShadow: "var(--shadow-soft)",
+    padding: "14px",
+    display: "flex",
+    alignItems: "flex-start",
+    gap: "10px",
+  },
+  priorityIndex: {
+    color: "var(--accent-primary)",
+    fontSize: "0.8rem",
+    fontWeight: 700,
+    letterSpacing: "0.08em",
+    minWidth: "30px",
+    paddingTop: "2px",
+  },
+  priorityText: {
+    margin: 0,
+    color: "var(--text-primary)",
+    fontSize: "0.93rem",
+    lineHeight: 1.65,
+    fontWeight: 500,
+  },
+  closingSection: {
+    backgroundColor: "var(--surface)",
     border: "1px solid var(--border)",
     borderRadius: "16px",
-    padding: "28px",
-    maxWidth: "920px",
+    boxShadow: "var(--shadow-soft)",
+    padding: "clamp(22px, 4vw, 30px)",
+    display: "flex",
+    flexDirection: "column",
+    gap: "12px",
   },
   closingTitle: {
-    fontSize: "clamp(1.45rem, 2.4vw, 2rem)",
-    marginBottom: "10px",
+    fontSize: "clamp(1.45rem, 2.5vw, 2rem)",
+    maxWidth: "760px",
   },
   closingText: {
-    lineHeight: "1.8",
+    fontSize: "0.98rem",
+    lineHeight: 1.75,
+    maxWidth: "760px",
+  },
+  actions: {
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "10px",
+    marginTop: "2px",
   },
 };
 
