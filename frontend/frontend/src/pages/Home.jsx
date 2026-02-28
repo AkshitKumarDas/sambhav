@@ -2,6 +2,7 @@
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import Button from "../components/common/Button";
+import FoundersSection from "../components/home/FoundersSection";
 import { useAuth } from "../context/AuthContext";
 
 const CRISIS_POINTS = [
@@ -285,6 +286,8 @@ const Home = () => {
           </p>
         </motion.div>
       </section>
+
+      <FoundersSection />
     </>
   );
 };
