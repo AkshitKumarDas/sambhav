@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
+import sambhavMark from "../../assets/branding/sambhav-mark.svg";
 import { useAuth } from "../../context/AuthContext";
 
 const PRIMARY_LINKS = [
@@ -129,8 +130,9 @@ const Sidebar = ({
           }}
         >
           <div style={styles.topRow}>
-            <Link to="/dashboard" style={styles.brand} title="Sambhav">
-              {iconOnly ? "S" : "SAMBHAV"}
+            <Link to="/dashboard" style={styles.brand} title="Sambhav" aria-label="Sambhav dashboard">
+              <img src={sambhavMark} alt="" aria-hidden="true" style={styles.brandMark} />
+              {!iconOnly ? <span style={styles.brandText}>SAMBHAV</span> : null}
             </Link>
             <button type="button" style={styles.collapseButton} onClick={onToggleCollapse}>
               {iconOnly ? ">" : "<"}
@@ -157,8 +159,9 @@ const Sidebar = ({
             onClick={(event) => event.stopPropagation()}
           >
             <div style={styles.mobileHeader}>
-              <Link to="/dashboard" style={styles.brand} onClick={onCloseMobile}>
-                SAMBHAV
+              <Link to="/dashboard" style={styles.brand} onClick={onCloseMobile} aria-label="Sambhav dashboard">
+                <img src={sambhavMark} alt="" aria-hidden="true" style={styles.brandMark} />
+                <span style={styles.brandText}>SAMBHAV</span>
               </Link>
               <button type="button" style={styles.closeButton} onClick={onCloseMobile}>
                 Close
@@ -197,9 +200,21 @@ const styles = {
   brand: {
     color: "#f5f7f6",
     textDecoration: "none",
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "8px",
+  },
+  brandMark: {
+    width: "22px",
+    height: "22px",
+    borderRadius: "6px",
+    display: "block",
+  },
+  brandText: {
     fontFamily: '"Playfair Display", serif',
     letterSpacing: "0.08em",
     fontWeight: 600,
+    fontSize: "0.95rem",
   },
   collapseButton: {
     width: "30px",

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import sambhavLockup from "../../assets/branding/sambhav-lockup.svg";
 import { useAuth } from "../../context/AuthContext";
 
 const MOBILE_BREAKPOINT = 900;
@@ -64,7 +65,7 @@ const Navbar = () => {
       >
         <div style={styles.inner}>
           <Link to="/" style={styles.logo}>
-            SAMBHAV
+            <img src={sambhavLockup} alt="Sambhav" style={styles.logoImage} />
           </Link>
 
           {!isMobile ? (
@@ -163,12 +164,14 @@ const styles = {
     gap: "18px",
   },
   logo: {
-    color: "var(--text-primary)",
+    display: "inline-flex",
+    alignItems: "center",
     textDecoration: "none",
-    fontFamily: '"Playfair Display", serif',
-    fontSize: "1.2rem",
-    letterSpacing: "0.08em",
-    fontWeight: 600,
+  },
+  logoImage: {
+    height: "28px",
+    width: "auto",
+    display: "block",
   },
   desktopArea: {
     display: "flex",

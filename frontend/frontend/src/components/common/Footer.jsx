@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import sambhavMark from "../../assets/branding/sambhav-mark.svg";
 
 const USEFUL_LINKS = [
   { label: "Home", to: "/" },
@@ -55,7 +56,10 @@ const Footer = () => {
     <footer style={styles.footer}>
       <div style={styles.inner}>
         <section style={styles.column}>
-          <h4 style={styles.heading}>Sambhav</h4>
+          <div style={styles.brandHeading}>
+            <img src={sambhavMark} alt="" aria-hidden="true" style={styles.brandMark} />
+            <h4 style={styles.heading}>Sambhav</h4>
+          </div>
           <p style={styles.text}>Prevention-first Digital Protection</p>
           <p style={styles.text}>
             Structured digital safety for individuals navigating modern fraud risks with clarity
@@ -176,6 +180,17 @@ const styles = {
     fontSize: "1rem",
     color: "var(--text-primary)",
     fontFamily: '"Playfair Display", serif',
+  },
+  brandHeading: {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "8px",
+  },
+  brandMark: {
+    width: "20px",
+    height: "20px",
+    borderRadius: "6px",
+    display: "block",
   },
   headingMinor: {
     marginTop: "8px",
